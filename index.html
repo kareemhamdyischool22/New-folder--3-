@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Family Chat - تسجيل الدخول</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="logo">💬</div>
+      <h1>Family Chat</h1>
+      <p class="subtitle">سجّل دخولك لحسابك</p>
+
+      <form id="loginForm">
+        <div class="input-group">
+          <label for="loginEmail">البريد الإلكتروني</label>
+          <input type="email" id="loginEmail" placeholder="example@email.com" autocomplete="email" required>
+        </div>
+
+        <div class="input-group">
+          <label for="loginPassword">كلمة المرور</label>
+          <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password" required>
+        </div>
+
+        <button type="submit" class="main-btn" id="loginBtn">تسجيل الدخول</button>
+      </form>
+
+      <p id="loginMessage" class="message"></p>
+
+      <div class="divider"><span>أو</span></div>
+
+      <p class="switch-page">
+        معندكش حساب؟
+        <a href="signup.html">إنشاء حساب جديد</a>
+      </p>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js";
+
+    const firebaseConfig = {
+  apiKey: "AIzaSyBi5t1sXsnAfePSidoy7ubTUUKco1qCJg4",
+  authDomain: "family-chat-97b5f.firebaseapp.com",
+  databaseURL: "https://family-chat-97b5f-default-rtdb.firebaseio.com",
+  projectId: "family-chat-97b5f",
+  storageBucket: "family-chat-97b5f.firebasestorage.app",
+  messagingSenderId: "590814295918",
+  appId: "1:590814295918:web:c8859cf4fdbd343e49737f",
+  measurementId: "G-7KQGZVPXHM"
+};
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    const form = document.getElementById("loginForm");
+    const btn = document.getElementById("loginBtn");
+    const message = document.getElementById("loginMessage");
+
+    onAuthStateChanged(auth, user => {
+      if (user) window.location.replace("chat.html");
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+
+      btn.disabled = true;
+      btn.textContent = "جاري تسجيل الدخول...";
+      message.className = "message";
+      message.textContent = "";
+
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        message.className = "message success";
+        message.textContent = "تم تسجيل الدخول بنجاح ✓";
+        window.location.replace("chat.html");
+      } catch (error) {
+        console.error(error);
+        message.className = "message error";
+
+        const errors = {
+          "auth/invalid-email": "البريد الإلكتروني غير صحيح.",
+          "auth/invalid-credential": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+          "auth/user-disabled": "هذا الحساب تم تعطيله.",
+          "auth/too-many-requests": "محاولات كثيرة. حاول مرة أخرى بعد قليل.",
+          "auth/network-request-failed": "مشكلة في الاتصال بالإنترنت."
+        };
+
+        message.textContent = errors[error.code] || "حدث خطأ أثناء تسجيل الدخول.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "تسجيل الدخول";
+      }
+    });
+  </script>
+</body>
+</html>
